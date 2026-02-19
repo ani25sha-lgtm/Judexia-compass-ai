@@ -1,0 +1,87 @@
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import About from "./pages/About";
+import Dashboard from "./pages/Dashboard";
+import DashboardLayout from "./components/DashboardLayout";
+import CaseStudio from "./pages/CaseStudio";
+import AIMentor from "./pages/AIMentor";
+import QuizMode from "./pages/QuizMode";
+import CaseLibrary from "./pages/CaseLibrary";
+import DocSimplifier from "./pages/DocSimplifier";
+import Forum from "./pages/Forum";
+import Consultation from "./pages/Consultation";
+import Roadmap from "./pages/Roadmap";
+import DraftNotice from "./pages/DraftNotice";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen gradient-bg flex items-center justify-center">
+        <div className="text-gold font-serif text-xl animate-pulse">Loading Judexia...</div>
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  return <DashboardLayout>{children}</DashboardLayout>;
+}
+
+// Redirect already-authenticated users away from public auth pages
+function PublicRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return (
+    <div className="min-h-screen gradient-bg flex items-center justify-center">
+      <div className="text-gold font-serif text-xl animate-pulse">Loading Judexia...</div>
+    </div>
+  );
+  if (user) return <Navigate to="/dashboard" replace />;
+  return <>{children}</>;
+}
+
+const AppRoutes = () => (
+  <Routes>
+    <Route path="/" element={<Navigate to="/about" replace />} />
+    <Route path="/about" element={<About />} />
+    <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+    <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
+    <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+    <Route path="/dashboard/case-studio" element={<ProtectedRoute><CaseStudio /></ProtectedRoute>} />
+    <Route path="/dashboard/mentor" element={<ProtectedRoute><AIMentor /></ProtectedRoute>} />
+    <Route path="/dashboard/quiz" element={<ProtectedRoute><QuizMode /></ProtectedRoute>} />
+    <Route path="/dashboard/case-library" element={<ProtectedRoute><CaseLibrary /></ProtectedRoute>} />
+    <Route path="/dashboard/simplifier" element={<ProtectedRoute><DocSimplifier /></ProtectedRoute>} />
+    <Route path="/dashboard/forum" element={<ProtectedRoute><Forum /></ProtectedRoute>} />
+    <Route path="/dashboard/consultation" element={<ProtectedRoute><Consultation /></ProtectedRoute>} />
+    <Route path="/dashboard/roadmap" element={<ProtectedRoute><Roadmap /></ProtectedRoute>} />
+    <Route path="/dashboard/notice" element={<ProtectedRoute><DraftNotice /></ProtectedRoute>} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+);
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export default App;
